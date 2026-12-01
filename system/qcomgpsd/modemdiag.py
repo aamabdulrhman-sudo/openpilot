@@ -3,7 +3,22 @@ try:
   from serial import Serial
 except ImportError:
   from openpilot.common.serial import Serial
-from crcmod import mkCrcFun
+try:
+  from crcmod import mkCrcFun
+  _ccitt_crc16 = mkCrcFun(0x11021, initCrc=0, xorOut=0xffff)
+except ImportError:
+  _CRC16_X25_TABLE = []
+  for _i in range(256):
+    _crc = _i
+    for _ in range(8):
+      _crc = (_crc >> 1) ^ 0x8408 if (_crc & 1) else (_crc >> 1)
+    _CRC16_X25_TABLE.append(_crc)
+
+  def _ccitt_crc16(data: bytes) -> int:
+    crc = 0xFFFF
+    for b in data:
+      crc = _CRC16_X25_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
+    return crc ^ 0xFFFF
 from struct import pack, unpack_from, calcsize
 
 class ModemDiag:
@@ -18,7 +33,7 @@ class ModemDiag:
     serial.reset_output_buffer()
     return serial
 
-  ccitt_crc16 = mkCrcFun(0x11021, initCrc=0, xorOut=0xffff)
+  ccitt_crc16 = staticmethod(_ccitt_crc16)
   ESCAPE_CHAR = b'\x7d'
   TRAILER_CHAR = b'\x7e'
 
