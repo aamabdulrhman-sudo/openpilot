@@ -3,7 +3,10 @@ import fcntl
 import json
 import logging
 import os
-import serial
+try:
+  import serial
+except ImportError:
+  from openpilot.common import serial
 import signal
 import subprocess
 import tempfile

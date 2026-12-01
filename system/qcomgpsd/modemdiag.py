@@ -1,5 +1,8 @@
 import select
-from serial import Serial
+try:
+  from serial import Serial
+except ImportError:
+  from openpilot.common.serial import Serial
 from crcmod import mkCrcFun
 from struct import pack, unpack_from, calcsize
 

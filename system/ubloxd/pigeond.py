@@ -2,7 +2,10 @@
 import sys
 import time
 import signal
-import serial
+try:
+  import serial
+except ImportError:
+  from openpilot.common import serial
 import struct
 import requests
 import urllib.parse

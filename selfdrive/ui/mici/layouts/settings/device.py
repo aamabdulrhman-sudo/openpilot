@@ -168,6 +168,10 @@ class EsimBigButton(BigButton):
     gui_app.push_widget(BigDialog("FreePilots eSIM", f"Open on phone / browser:\n{url}/esim\n\nScan eSIM QR to activate 4G LTE!"))
 
 
+# Backward-compatible alias for settings.py
+PairBigButton = EsimBigButton
+
+
 UPDATER_TIMEOUT = 10.0  # seconds to wait for updater to respond
 
 
