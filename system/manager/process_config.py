@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import operator
 import platform
@@ -157,8 +158,8 @@ procs = [
 
   # debug procs
   NativeProcess("bridge", "cereal/messaging", ["./bridge"], notcar),
-  PythonProcess("webrtcd", "system.webrtc.webrtcd", notcar),
-  PythonProcess("webjoystick", "tools.bodyteleop.web", notcar),
+  PythonProcess("webrtcd", "system.webrtc.webrtcd", notcar, enabled=importlib.util.find_spec("aiohttp") is not None),
+  PythonProcess("webjoystick", "tools.bodyteleop.web", notcar, enabled=importlib.util.find_spec("aiohttp") is not None),
   PythonProcess("joystick", "tools.joystick.joystick_control", and_(joystick, iscar)),
 
   # sunnylink <3
