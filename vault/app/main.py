@@ -1,5 +1,6 @@
 import os
 import io
+import json
 import qrcode
 from pathlib import Path
 from typing import Optional
