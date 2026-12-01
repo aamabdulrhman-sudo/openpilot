@@ -152,7 +152,7 @@ class Uploader:
     v_raw = self.params.get("FreePilotsVaultEnabled")
     vault_enabled = self.params.get_bool("FreePilotsVaultEnabled") if v_raw is not None else True
     vault_url = self.params.get("FreePilotsVaultUrl", encoding='utf-8') or "https://ddash.aaam.sa"
-    if "dash.aaam.sa" in vault_url:
+    if "dddash.aaam.sa" in vault_url or vault_url.rstrip("/") in ("http://dash.aaam.sa", "https://dash.aaam.sa"):
       vault_url = "https://ddash.aaam.sa"
     vault_token = self.params.get("FreePilotsVaultToken", encoding='utf-8') or "freepilot_secret_token_2026"
     if vault_enabled and vault_url:
@@ -166,10 +166,11 @@ class Uploader:
           "User-Agent": "FreePilots-Sunnypilot/1.0"
         }
         target_url = f"{vault_url.rstrip('/')}/api/upload_raw?key={key}&dongle_id={self.dongle_id}"
-        response = requests.put(target_url, data=stream, headers=vault_headers, timeout=30)
+        response = requests.put(target_url, data=stream, headers=vault_headers, timeout=(10, 120))
         return response
       except Exception as ve:
         cloudlog.exception(f"FreePilots upload error: {ve}")
+        return None
       finally:
         if stream:
           stream.close()
@@ -204,18 +205,14 @@ class Uploader:
 
     cloudlog.event("upload_start", key=key, fn=fn, sz=sz, network_type=network_type, metered=metered)
 
+    v_raw = self.params.get("FreePilotsVaultEnabled")
+    vault_enabled = self.params.get_bool("FreePilotsVaultEnabled") if v_raw is not None else True
     if sz == 0:
       # tag files of 0 size as uploaded
       success = True
-    elif name in MAX_UPLOAD_SIZES and sz > MAX_UPLOAD_SIZES[name]:
-      v_raw = self.params.get("FreePilotsVaultEnabled")
-      vault_enabled = self.params.get_bool("FreePilotsVaultEnabled") if v_raw is not None else True
-      if not vault_enabled:
-        cloudlog.event("uploader_too_large", key=key, fn=fn, sz=sz)
-        success = True
-      else:
-        # FreePilots: allow full file uploads
-        pass
+    elif not vault_enabled and name in MAX_UPLOAD_SIZES and sz > MAX_UPLOAD_SIZES[name]:
+      cloudlog.event("uploader_too_large", key=key, fn=fn, sz=sz)
+      success = True
     else:
       start_time = time.monotonic()
 
