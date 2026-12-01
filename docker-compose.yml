@@ -1,0 +1,19 @@
+services:
+  freepilots-vault:
+    build:
+      context: ./vault
+      dockerfile: Dockerfile
+    container_name: freepilots-vault
+    restart: always
+    ports:
+      - "${PORT:-8107}:8000"
+    environment:
+      - PUBLIC_URL=${PUBLIC_URL:-https://ddash.aaam.sa}
+      - VAULT_TOKEN=${VAULT_TOKEN:-freepilot_secret_token_2026}
+      - STORAGE_DIR=/data
+    volumes:
+      - freepilots_storage:/data
+
+volumes:
+  freepilots_storage:
+    name: freepilots_storage
