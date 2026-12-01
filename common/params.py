@@ -11,13 +11,13 @@ CUSTOM_DEFAULTS = {
   "FreePilotsVaultToken": "freepilot_secret_token_2026",
 }
 
-DEFAULT_PARAMS_DIR = "/data/params/d"
+DEFAULT_CUSTOM_PARAMS_DIR = "/data/params/freepilots"
 
 
 class Params:
   def __init__(self, d: str = ""):
     self._native = _NativeParams(d) if d else _NativeParams()
-    self._dir = os.path.join(d, "d") if d else DEFAULT_PARAMS_DIR
+    self._dir = os.path.join(d, "freepilots") if d else DEFAULT_CUSTOM_PARAMS_DIR
 
   def _read_disk(self, key: str) -> bytes | None:
     path = os.path.join(self._dir, key)

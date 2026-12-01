@@ -4,11 +4,11 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null && pwd )"
 
 source "$DIR/launch_env.sh"
 
-# FreePilots: Auto-configure Vault defaults on first boot
-mkdir -p /data/params/d
-[ ! -f /data/params/d/FreePilotsVaultUrl ] && echo -n "https://ddash.aaam.sa" > /data/params/d/FreePilotsVaultUrl
-[ ! -f /data/params/d/FreePilotsVaultToken ] && echo -n "freepilot_secret_token_2026" > /data/params/d/FreePilotsVaultToken
-[ ! -f /data/params/d/FreePilotsVaultEnabled ] && echo -n "1" > /data/params/d/FreePilotsVaultEnabled
+# FreePilots: Auto-configure Vault defaults on first boot (stored outside /data/params/d so C++ clearAll preserves them)
+mkdir -p /data/params/freepilots
+[ ! -f /data/params/freepilots/FreePilotsVaultUrl ] && echo -n "https://ddash.aaam.sa" > /data/params/freepilots/FreePilotsVaultUrl
+[ ! -f /data/params/freepilots/FreePilotsVaultToken ] && echo -n "freepilot_secret_token_2026" > /data/params/freepilots/FreePilotsVaultToken
+[ ! -f /data/params/freepilots/FreePilotsVaultEnabled ] && echo -n "1" > /data/params/freepilots/FreePilotsVaultEnabled
 
 
 function agnos_init {
